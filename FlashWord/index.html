@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#58cc02">
+  <title>FlashWord · 雅思单词拼写练习</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2358cc02'/%3E%3Cpath d='M37 8 15 36h15l-4 20 23-30H33z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <div class="app" id="app">
+    <aside class="side">
+      <a class="brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="40" height="40"><rect width="64" height="64" rx="16" fill="#58cc02"/><path d="M37 8 15 36h15l-4 20 23-30H33z" fill="#fff"/></svg>
+        </span>
+        <span class="brand-text"><b>FlashWord</b><small>雅思单词拼写</small></span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-btn" type="button" data-nav="home"><span data-ico="home"></span>首页</button>
+        <button class="nav-btn" type="button" data-nav="words"><span data-ico="book"></span>词库</button>
+        <button class="nav-btn" type="button" data-nav="mistakes"><span data-ico="mistakes"></span>错词本<span class="nav-badge" id="nav-mistakes" hidden></span></button>
+        <button class="nav-btn" type="button" data-nav="settings"><span data-ico="settings"></span>设置</button>
+      </nav>
+      <div class="side-stats">
+        <div class="mini"><span class="mini-ico mini-ico--orange" data-ico="flame"></span><b id="side-streak">0</b><small>天连续</small></div>
+        <div class="mini"><span class="mini-ico mini-ico--green" data-ico="target"></span><b id="side-goal">0/15</b><small>今日掌握</small></div>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <a class="brand brand--sm" href="#home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="32" height="32"><rect width="64" height="64" rx="16" fill="#58cc02"/><path d="M37 8 15 36h15l-4 20 23-30H33z" fill="#fff"/></svg>
+        </span>
+        <span class="brand-text"><b>FlashWord</b></span>
+      </a>
+      <div class="topbar-stats">
+        <span class="top-stat"><span class="mini-ico mini-ico--orange" data-ico="flame"></span><b id="top-streak">0</b></span>
+        <span class="top-stat"><span class="mini-ico mini-ico--green" data-ico="target"></span><b id="top-goal">0/15</b></span>
+      </div>
+    </header>
+
+    <main class="main" id="main">
+      <!-- 首页 -->
+      <section class="page" id="page-home">
+        <div class="hero">
+          <div class="hero-mascot" id="home-mascot"></div>
+          <div class="bubble bubble--lg" id="home-hello"></div>
+        </div>
+
+        <div class="card goal-card">
+          <div class="goal-head">
+            <div>
+              <div class="eyebrow">今日目标</div>
+              <div class="goal-num"><b id="goal-done">0</b><span>/</span><span id="goal-total">15</span><small>词已掌握</small></div>
+            </div>
+            <button class="btn btn--ghost btn--sm" type="button" id="goal-edit">调整目标</button>
+          </div>
+          <div class="bar bar--lg" role="progressbar" aria-label="今日目标进度" id="goal-progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="goal-bar"></i></div>
+          <div class="goal-foot" id="goal-foot"></div>
+        </div>
+
+        <button class="btn btn--green btn--xl btn--block btn--stack" type="button" id="start-btn"></button>
+
+        <div class="row2">
+          <button class="btn btn--blue" type="button" id="mistake-btn"><span data-ico="mistakes"></span>练错词</button>
+          <button class="btn btn--ghost" type="button" id="words-btn"><span data-ico="book"></span>看词库</button>
+        </div>
+
+        <div class="stats" id="home-stats"></div>
+      </section>
+
+      <!-- 词库 -->
+      <section class="page" id="page-words" hidden>
+        <h1 class="page-title">词库</h1>
+        <div class="filters">
+          <label class="search">
+            <span data-ico="search"></span>
+            <input id="word-search" type="search" placeholder="搜索单词或中文释义" aria-label="搜索单词" autocomplete="off">
+          </label>
+          <div class="chips" id="word-status" role="group" aria-label="按学习状态筛选">
+            <button class="chip is-on" type="button" data-v="all">全部</button>
+            <button class="chip" type="button" data-v="new">未学</button>
+            <button class="chip" type="button" data-v="learning">学习中</button>
+            <button class="chip" type="button" data-v="mastered">已掌握</button>
+            <button class="chip" type="button" data-v="mistake">错词</button>
+          </div>
+          <div class="chips" id="word-level" role="group" aria-label="按难度筛选">
+            <button class="chip is-on" type="button" data-v="all">全部难度</button>
+            <button class="chip" type="button" data-v="1">基础高频</button>
+            <button class="chip" type="button" data-v="2">进阶核心</button>
+            <button class="chip" type="button" data-v="3">高阶拓展</button>
+          </div>
+        </div>
+        <div class="word-list" id="word-list"></div>
+        <p class="list-foot" id="word-list-foot"></p>
+      </section>
+
+      <!-- 错词本 -->
+      <section class="page" id="page-mistakes" hidden>
+        <h1 class="page-title">错词本</h1>
+        <div class="card mistake-card" id="mistake-head"></div>
+        <div class="word-list" id="mistake-list"></div>
+      </section>
+
+      <!-- 设置 -->
+      <section class="page" id="page-settings" hidden>
+        <h1 class="page-title">设置</h1>
+
+        <div class="card set-card">
+          <h2 class="set-title">每日目标</h2>
+          <p class="set-desc">每天想掌握多少个单词？达标后还可以继续加练。</p>
+          <button class="btn btn--ghost btn--block" type="button" id="set-goal">每天 <b id="set-goal-num">15</b> 个词 · 修改</button>
+        </div>
+
+        <div class="card set-card">
+          <h2 class="set-title">词汇难度</h2>
+          <p class="set-desc">决定新词出现的先后顺序。默认跳过基础高频词，优先背不基础的词。</p>
+          <div class="tiles" id="set-diff">
+            <label class="tile"><input type="radio" name="set-diff" value="easy-first"><span><b>由易到难</b><small>基础高频 → 进阶核心 → 高阶拓展</small></span></label>
+            <label class="tile"><input type="radio" name="set-diff" value="skip-basic"><span><b>跳过基础词</b><small>优先进阶核心，再背高阶拓展</small></span></label>
+            <label class="tile"><input type="radio" name="set-diff" value="hard-only"><span><b>只背难词</b><small>高阶拓展 → 进阶核心，不学基础词</small></span></label>
+          </div>
+        </div>
+
+        <div class="card set-card">
+          <h2 class="set-title">拼写模式</h2>
+          <p class="set-desc">练习时给出什么提示。</p>
+          <div class="tiles tiles--3" id="set-mode">
+            <label class="tile"><input type="radio" name="set-mode" value="meaning"><span><b>看中文</b><small>给出释义和例句</small></span></label>
+            <label class="tile"><input type="radio" name="set-mode" value="listen"><span><b>听发音</b><small>只听声音拼写</small></span></label>
+            <label class="tile"><input type="radio" name="set-mode" value="mixed"><span><b>混合</b><small>两种交替出现</small></span></label>
+          </div>
+        </div>
+
+        <div class="card set-card">
+          <h2 class="set-title">发音与声音</h2>
+          <p class="set-desc" id="set-tts-note" hidden>当前浏览器不支持语音合成，无法播放发音。</p>
+          <div class="set-row">
+            <div><b>口音</b><small>实际音色取决于系统已安装的语音</small></div>
+            <div class="seg" id="set-accent" role="group" aria-label="口音"><button class="seg-btn" type="button" data-v="en-GB">英音</button><button class="seg-btn" type="button" data-v="en-US">美音</button></div>
+          </div>
+          <div class="set-row">
+            <div><b>语速</b></div>
+            <div class="seg" id="set-rate" role="group" aria-label="语速"><button class="seg-btn" type="button" data-v="1">正常</button><button class="seg-btn" type="button" data-v="0.75">慢速</button></div>
+          </div>
+          <div class="set-row">
+            <div><b>自动朗读</b><small>单词出现时自动播放发音</small></div>
+            <button class="switch" type="button" role="switch" data-toggle="autoSpeak" aria-label="自动朗读"><i></i></button>
+          </div>
+          <div class="set-row">
+            <div><b>音效</b><small>拼写按键、答对、答错和完成时的提示音</small></div>
+            <button class="switch" type="button" role="switch" data-toggle="sound" aria-label="音效"><i></i></button>
+          </div>
+          <div class="set-row set-row--stack">
+            <div><b>音效风格</b><small>点选即可试听；拼写时每个字母都有按键音</small></div>
+            <div class="tiles tiles--3" id="set-sfx">
+              <label class="tile"><input type="radio" name="set-sfx" value="classic"><span><b>经典叮咚</b><small>清脆明亮</small></span></label>
+              <label class="tile"><input type="radio" name="set-sfx" value="marimba"><span><b>木琴</b><small>温暖短促</small></span></label>
+              <label class="tile"><input type="radio" name="set-sfx" value="arcade"><span><b>像素游戏</b><small>8 位机电子音</small></span></label>
+              <label class="tile"><input type="radio" name="set-sfx" value="bubble"><span><b>气泡</b><small>轻快上扬</small></span></label>
+              <label class="tile"><input type="radio" name="set-sfx" value="piano"><span><b>钢琴</b><small>柔和和弦</small></span></label>
+            </div>
+          </div>
+          <div class="set-row set-row--stack">
+            <div><b>按键音量</b><small>拼写时每敲一个字母的按键音大小，拖动后松开即试听</small></div>
+            <div class="vol-row">
+              <input type="range" id="set-keyvol" min="0" max="150" step="5" aria-label="按键音量">
+              <output id="set-keyvol-out" for="set-keyvol">70%</output>
+            </div>
+          </div>
+          <button class="btn btn--ghost btn--sm" type="button" id="set-test"><span data-ico="speaker"></span>试听发音</button>
+        </div>
+
+        <div class="card set-card">
+          <h2 class="set-title">学习数据</h2>
+          <p class="set-desc">进度保存在本机浏览器里。换电脑或清理浏览器数据之前，可以先导出备份。</p>
+          <div class="row2">
+            <button class="btn btn--ghost" type="button" id="set-export"><span data-ico="download"></span>导出进度</button>
+            <button class="btn btn--ghost" type="button" id="set-import"><span data-ico="upload"></span>导入进度</button>
+          </div>
+          <input type="file" id="set-import-file" accept="application/json,.json" hidden>
+          <button class="btn btn--red btn--sm" type="button" id="set-reset"><span data-ico="trash"></span>重置学习进度</button>
+          <p class="set-desc">词库：自编 600 词 + <a href="https://github.com/designfuchen/word-atlas" target="_blank" rel="noopener">Word Atlas（词光）</a>，CC BY 4.0，署名 Word Atlas contributors。</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="底部导航">
+      <button class="tab-btn" type="button" data-nav="home"><span data-ico="home"></span>首页</button>
+      <button class="tab-btn" type="button" data-nav="words"><span data-ico="book"></span>词库</button>
+      <button class="tab-btn" type="button" data-nav="mistakes"><span data-ico="mistakes"></span>错词本</button>
+      <button class="tab-btn" type="button" data-nav="settings"><span data-ico="settings"></span>设置</button>
+    </nav>
+  </div>
+
+  <!-- 学习 -->
+  <section class="learn" id="learn" tabindex="-1" hidden aria-label="单词练习">
+    <header class="learn-top">
+      <button class="icon-btn" type="button" id="learn-quit" aria-label="退出练习" title="退出练习 (Esc)"><span data-ico="close"></span></button>
+      <div class="bar" id="learn-progress" role="progressbar" aria-label="本组进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="learn-bar"></i></div>
+      <div class="learn-count" id="learn-count"></div>
+    </header>
+    <div class="learn-body" id="learn-body"></div>
+    <footer class="learn-foot" id="learn-foot"></footer>
+  </section>
+
+  <!-- 每日目标 / 难度 -->
+  <dialog class="dlg" id="goal-dlg" aria-labelledby="goal-dlg-title">
+    <form method="dialog" id="goal-form">
+      <div class="dlg-mascot" id="goal-mascot"></div>
+      <h2 id="goal-dlg-title">先定个小目标</h2>
+      <p class="dlg-sub" id="goal-dlg-sub">每天想掌握多少个单词？</p>
+
+      <div class="field">
+        <div class="field-label" id="goal-label">每日目标（个）</div>
+        <div class="goal-chips" id="goal-chips" role="group" aria-labelledby="goal-label">
+          <button class="chip" type="button" data-goal="5">5</button>
+          <button class="chip" type="button" data-goal="10">10</button>
+          <button class="chip" type="button" data-goal="15">15</button>
+          <button class="chip" type="button" data-goal="20">20</button>
+          <button class="chip" type="button" data-goal="30">30</button>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" type="button" id="goal-minus" aria-label="减少"><span data-ico="minus"></span></button>
+          <input id="goal-input" type="number" min="1" max="100" step="1" value="15" inputmode="numeric" aria-label="每日目标单词数">
+          <button class="step-btn" type="button" id="goal-plus" aria-label="增加"><span data-ico="plus"></span></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label" id="diff-label">词汇难度</div>
+        <div class="tiles" id="dlg-diff" role="radiogroup" aria-labelledby="diff-label">
+          <label class="tile"><input type="radio" name="dlg-diff" value="easy-first"><span><b>由易到难</b><small>基础高频 → 进阶核心 → 高阶拓展</small></span></label>
+          <label class="tile"><input type="radio" name="dlg-diff" value="skip-basic"><span><b>跳过基础词</b><small>优先进阶核心，再背高阶拓展</small></span></label>
+          <label class="tile"><input type="radio" name="dlg-diff" value="hard-only"><span><b>只背难词</b><small>高阶拓展 → 进阶核心，不学基础词</small></span></label>
+        </div>
+      </div>
+
+      <div class="dlg-actions">
+        <button class="btn btn--ghost" type="button" id="goal-cancel">取消</button>
+        <button class="btn btn--green" type="submit" id="goal-ok">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 确认 -->
+  <dialog class="dlg dlg--sm" id="confirm-dlg" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p class="dlg-sub" id="confirm-text"></p>
+    <div class="dlg-actions">
+      <button class="btn btn--ghost" type="button" id="confirm-no">取消</button>
+      <button class="btn btn--red" type="button" id="confirm-yes">确定</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/words-1a.js"></script>
+  <script src="data/words-1b.js"></script>
+  <script src="data/words-2a.js"></script>
+  <script src="data/words-2b.js"></script>
+  <script src="data/words-3a.js"></script>
+  <script src="data/words-3b.js"></script>
+  <script src="data/words-4a.js"></script>
+  <script src="data/words-4b.js"></script>
+  <script src="data/words-5.js"></script>
+  <script src="data/words-6.js"></script>
+  <script src="data/words-7.js"></script>
+  <script src="data/words-8.js"></script>
+  <script src="data/words-9.js"></script>
+  <script src="data/words-10.js"></script>
+  <script src="data/words-11.js"></script>
+  <script src="data/words-12.js"></script>
+  <script src="data/words-13.js"></script>
+  <script src="data/words-14.js"></script>
+  <script src="data/words-15.js"></script>
+  <script src="data/words-16.js"></script>
+  <script src="data/words-17.js"></script>
+  <script src="data/words-18.js"></script>
+  <script src="data/words-19.js"></script>
+  <script src="data/words-20.js"></script>
+  <script src="data/words-21.js"></script>
+  <script src="data/words-22.js"></script>
+  <script src="data/words-23.js"></script>
+  <script src="data/words-24.js"></script>
+  <script src="data/words-25.js"></script>
+  <script src="data/words-26.js"></script>
+  <script src="data/words-27.js"></script>
+  <script src="js/wordbank.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/learn.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

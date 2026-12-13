@@ -141,7 +141,7 @@
       rec.ok++;
       rec.m = 0;
       if (rec.s === 2) {
-        rec.box = Math.min(rec.box + 1, INTERVALS.length - 1);
+        if (!o.early) rec.box = Math.min(rec.box + 1, INTERVALS.length - 1);   // 提前复习不拉长间隔
       } else if (o.kind === 'new') {
         rec.s = 2;
         rec.box = 0;
@@ -151,7 +151,7 @@
         rec.s = 2;
         rec.box = 0;
       }
-      rec.due = addDays(t, INTERVALS[rec.box]);
+      rec.due = o.early && rec.due ? rec.due : addDays(t, INTERVALS[rec.box]);
       d.c++;
     } else if (o.outcome === 'hinted') {
       rec.ok++;
@@ -205,6 +205,57 @@
       return ra.due < rb.due ? -1 : ra.due > rb.due ? 1 : ra.box - rb.box;
     });
     return typeof limit === 'number' ? out.slice(0, limit) : out;
+  }
+
+  function dayNum(str) {
+    var p = str.split('-');
+    return Math.round(new Date(+p[0], +p[1] - 1, +p[2]).getTime() / 86400000);
+  }
+
+  // 距今天还有几天到期，负数表示已经逾期
+  function daysUntilDue(id) {
+    var r = get(id);
+    return r.due ? dayNum(r.due) - dayNum(today()) : 0;
+  }
+
+  // 记忆保持率估算：艾宾浩斯遗忘曲线 R = e^(-t/S)。稳定度 S 由当前复习间隔推算，到期时约为 85%
+  function retention(id) {
+    var r = get(id);
+    if (!r.s || !r.last) return 0;
+    var stability = (INTERVALS[r.box] || 1) / 0.1625;
+    var t = Math.max(0, dayNum(today()) - dayNum(r.last));
+    return Math.round(100 * Math.exp(-t / stability));
+  }
+
+  // 未来 n 天每天有多少词到期；已经逾期的词计入今天
+  function schedule(n) {
+    var t = today(), out = [], idx = {};
+    for (var i = 0; i < n; i++) {
+      var d = addDays(t, i);
+      idx[d] = i;
+      out.push({ date: d, count: 0 });
+    }
+    Object.keys(state.words).forEach(function (id) {
+      var r = state.words[id];
+      if (!r.s || !r.due) return;
+      if (r.due <= t) out[0].count++;
+      else if (idx[r.due] !== undefined) out[idx[r.due]].count++;
+    });
+    return out;
+  }
+
+  // 还没到期、可以提前复习的词：越早到期的越先
+  function earlyIds(limit) {
+    var t = today();
+    var ids = Object.keys(state.words).filter(function (id) {
+      var r = state.words[id];
+      return r.s > 0 && r.due > t && bank.byId[id];
+    });
+    ids.sort(function (a, b) {
+      var ra = state.words[a], rb = state.words[b];
+      return ra.due < rb.due ? -1 : ra.due > rb.due ? 1 : ra.box - rb.box;
+    });
+    return typeof limit === 'number' ? ids.slice(0, limit) : ids;
   }
 
   function freshIds(limit) {
@@ -277,11 +328,16 @@
 
   var api = {
     state: state,
+    intervals: INTERVALS,
     get: get,
     answer: answer,
     markKnown: markKnown,
     resetWord: resetWord,
     dueIds: dueIds,
+    earlyIds: earlyIds,
+    daysUntilDue: daysUntilDue,
+    retention: retention,
+    schedule: schedule,
     freshIds: freshIds,
     unseenCount: unseenCount,
     mistakeIds: mistakeIds,

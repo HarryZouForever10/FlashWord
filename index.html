@@ -21,6 +21,7 @@
       </a>
       <nav class="nav" aria-label="主导航">
         <button class="nav-btn" type="button" data-nav="home"><span data-ico="home"></span>首页</button>
+        <button class="nav-btn" type="button" data-nav="review"><span data-ico="review"></span>复习<span class="nav-badge" id="nav-review" hidden></span></button>
         <button class="nav-btn" type="button" data-nav="words"><span data-ico="book"></span>词库</button>
         <button class="nav-btn" type="button" data-nav="mistakes"><span data-ico="mistakes"></span>错词本<span class="nav-badge" id="nav-mistakes" hidden></span></button>
         <button class="nav-btn" type="button" data-nav="settings"><span data-ico="settings"></span>设置</button>
@@ -72,6 +73,19 @@
         </div>
 
         <div class="stats" id="home-stats"></div>
+      </section>
+
+      <!-- 复习 -->
+      <section class="page" id="page-review" hidden>
+        <h1 class="page-title">复习</h1>
+        <div class="card review-card" id="review-head"></div>
+        <div class="card set-card">
+          <h2 class="set-title">未来 7 天复习安排</h2>
+          <div class="sched" id="review-sched"></div>
+        </div>
+        <h2 class="set-title">今日待复习</h2>
+        <div class="word-list" id="review-list"></div>
+        <p class="list-foot" id="review-list-foot"></p>
       </section>
 
       <!-- 词库 -->
@@ -192,6 +206,7 @@
 
     <nav class="tabbar" aria-label="底部导航">
       <button class="tab-btn" type="button" data-nav="home"><span data-ico="home"></span>首页</button>
+      <button class="tab-btn" type="button" data-nav="review"><span data-ico="review"></span>复习</button>
       <button class="tab-btn" type="button" data-nav="words"><span data-ico="book"></span>词库</button>
       <button class="tab-btn" type="button" data-nav="mistakes"><span data-ico="mistakes"></span>错词本</button>
       <button class="tab-btn" type="button" data-nav="settings"><span data-ico="settings"></span>设置</button>

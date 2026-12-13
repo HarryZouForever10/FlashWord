@@ -5,6 +5,8 @@
   var store = FW.store, bank = FW.wordbank, ui = FW.ui, audio = FW.audio;
 
   var MISTAKE_ROUND = 10; // 错词特训每轮词数
+  var REVIEW_ROUND = 20;  // 复习每轮词数
+  var EARLY_ROUND = 10;   // 提前复习每轮词数
 
   var SAY = {
     newWord: ['新词来啦！', '认识一下这位新朋友', '看仔细，等下要拼写哦'],
@@ -25,12 +27,13 @@
   function letters(word) { return word.replace(/-/g, ''); }
   function isActive() { return !!S; }
 
-  function makeItem(id, kind) {
+  function makeItem(id, kind, early) {
     var rec = store.get(id);
     var mode = store.state.settings.mode;
     return {
       w: bank.byId[id],
       kind: kind,                                              // new 新词 / review 复习
+      early: !!early,                                          // 提前复习：拼对也不改变原定的复习间隔
       stage: kind === 'new' || rec.s !== 2 ? 'card' : 'spell', // 还没掌握的词先看词卡
       first: true,                                             // 是否为本组第一次考
       hinted: false,
@@ -44,12 +47,16 @@
       var plan = store.plan();
       plan.review.forEach(function (id) { items.push(makeItem(id, 'review')); });
       plan.fresh.forEach(function (id) { items.push(makeItem(id, 'new')); });
+    } else if (kind === 'review') {
+      store.dueIds(REVIEW_ROUND).forEach(function (id) { items.push(makeItem(id, 'review')); });
+    } else if (kind === 'early') {
+      store.earlyIds(EARLY_ROUND).forEach(function (id) { items.push(makeItem(id, 'review', true)); });
     } else {
       store.mistakeIds().sort(function () { return Math.random() - 0.5; }).slice(0, MISTAKE_ROUND)
         .forEach(function (id) { items.push(makeItem(id, 'review')); });
     }
     if (!items.length) {
-      ui.toast(kind === 'daily' ? '词库已经学完啦' : '错词本是空的');
+      ui.toast(kind === 'daily' ? '词库已经学完啦' : kind === 'review' ? '今天没有到期的复习' : kind === 'early' ? '没有可以提前复习的词' : '错词本是空的');
       return false;
     }
     S = {
@@ -273,7 +280,7 @@
   function succeed(item) {
     var clean = item.first && !item.hinted;
     if (item.first) {
-      store.answer(item.w.id, { outcome: clean ? 'clean' : 'hinted', kind: item.kind });
+      store.answer(item.w.id, { outcome: clean ? 'clean' : 'hinted', kind: item.kind, early: item.early });
       if (clean) { if (item.kind === 'new') S.stats.mastered++; else S.stats.reviewed++; }
       S.stats.correct++;
     }
@@ -287,7 +294,7 @@
 
   function fail(item, t) {
     if (item.first) {
-      store.answer(item.w.id, { outcome: 'wrong', kind: item.kind });
+      store.answer(item.w.id, { outcome: 'wrong', kind: item.kind, early: item.early });
       S.stats.wrong++;
       S.queue.push({ w: item.w, kind: item.kind, stage: 'spell', first: false, hinted: false, listen: item.listen });
       S.total++;
@@ -381,6 +388,10 @@
     if (S.kind === 'daily') {
       title = '本组完成！';
       sub = done >= goal ? '今日目标 ' + goal + ' 词已达成，明天见！' : '今日已掌握 ' + done + ' / ' + goal + ' 词';
+    } else if (S.kind === 'review' || S.kind === 'early') {
+      var leftDue = store.dueIds().length;
+      title = S.kind === 'early' ? '提前复习完成！' : '本轮复习完成！';
+      sub = leftDue ? '还有 ' + leftDue + ' 个词到期，可以再来一组' : '今天的复习都完成啦！';
     } else {
       var left = store.mistakeIds().length;
       title = '错词特训完成！';
@@ -397,7 +408,7 @@
       '<p class="finish-sub">用时 ' + time + ' · 连续学习 ' + store.streakCount() + ' 天</p>' +
       '<div class="finish-actions">' +
         '<button class="btn btn--ghost" type="button" data-act="go-home">回首页</button>' +
-        '<button class="btn btn--green" type="button" data-act="again">' + (S.kind === 'daily' ? '再学一组' : '再来一轮') + '</button>' +
+        '<button class="btn btn--green" type="button" data-act="again">' + (S.kind === 'daily' ? '再学一组' : S.kind === 'mistakes' ? '再来一轮' : '再复习一组') + '</button>' +
       '</div></div>';
     foot.className = 'learn-foot';
     foot.innerHTML = '';

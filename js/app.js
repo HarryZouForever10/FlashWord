@@ -4,7 +4,7 @@
   var FW = window.FW;
   var store = FW.store, bank = FW.wordbank, ui = FW.ui, audio = FW.audio;
 
-  var PAGES = ['home', 'words', 'mistakes', 'settings'];
+  var PAGES = ['home', 'review', 'words', 'mistakes', 'settings'];
   var STATUS_NAME = { new: '未学', learning: '学习中', mastered: '已掌握' };
   var page = 'home';
   var filter = { q: '', status: 'all', level: 'all' };
@@ -31,6 +31,7 @@
   function refresh() {
     renderChrome();
     if (page === 'home') renderHome();
+    else if (page === 'review') renderReview();
     else if (page === 'words') renderWords();
     else if (page === 'mistakes') renderMistakes();
     else if (page === 'settings') renderSettings();
@@ -40,7 +41,8 @@
     var s = store.state.settings;
     var done = store.masteredToday();
     var streak = store.streakCount();
-    var mistakes = store.counts().mistakes;
+    var counts = store.counts();
+    var mistakes = counts.mistakes;
     $('side-streak').textContent = streak;
     $('top-streak').textContent = streak;
     $('side-goal').textContent = done + '/' + s.dailyGoal;
@@ -48,6 +50,9 @@
     var badge = $('nav-mistakes');
     badge.hidden = !mistakes;
     badge.textContent = mistakes;
+    var dueBadge = $('nav-review');
+    dueBadge.hidden = !counts.due;
+    dueBadge.textContent = counts.due;
   }
 
   // ---------- 首页 ----------
@@ -80,7 +85,7 @@
     $('goal-progress').setAttribute('aria-valuenow', pct);
     $('goal-foot').innerHTML = '<span>连续学习 <b>' + store.streakCount() + '</b> 天</span>' +
       '<span>累计掌握 <b>' + counts.mastered + '</b> 词</span>' +
-      '<span>待复习 <b>' + counts.due + '</b> 词</span>';
+      '<button class="link-btn" type="button" data-goto="review">待复习 <b>' + counts.due + '</b> 词</button>';
 
     var start = $('start-btn');
     start.innerHTML = '<span>' + cta + '</span><small>' + sub + '</small>';
@@ -178,6 +183,63 @@
         row.querySelector('.wrow-detail').hidden = !open;
       }
     });
+  }
+
+  // ---------- 复习 ----------
+  function reviewRowHtml(w) {
+    var rec = store.get(w.id);
+    var keep = store.retention(w.id);
+    var late = -store.daysUntilDue(w.id);
+    var cols = w.cols.map(function (c) {
+      return '<li><b>' + ui.highlight(c.en, w.word) + '</b>' + (c.cn ? '<span>' + ui.esc(c.cn) + '</span>' : '') + '</li>';
+    }).join('');
+    return '<article class="wrow rv-row" data-id="' + w.id + '">' +
+      '<button class="wrow-main" type="button" aria-expanded="false">' +
+        '<span class="wrow-word">' + w.word + '<i>/' + ui.esc(w.ipa) + '/</i></span>' +
+        '<span class="wrow-cn"><em>' + ui.esc(w.pos) + '</em>' + ui.esc(w.cn) + '</span></button>' +
+      '<span class="rv-meta' + (keep < 75 ? ' is-low' : '') + '"><b>' + keep + '%</b>' +
+        '<small>' + (late > 0 ? '逾期 ' + late + ' 天' : '今天到期') + '</small></span>' +
+      '<button class="round-btn round-btn--sm" type="button" data-speak="' + w.id + '" aria-label="朗读 ' + w.word + '">' + ui.icon('speaker', 18) + '</button>' +
+      '<div class="wrow-detail" hidden>' +
+        '<div class="ex"><div class="ex-en">' + ui.highlight(w.ex, w.word) + '</div><div class="ex-cn">' + ui.esc(w.exCn) + '</div></div>' +
+        '<ul class="cols">' + cols + '</ul>' +
+      '</div></article>';
+  }
+
+  function renderReview() {
+    var due = store.dueIds();
+    var early = store.earlyIds(10);
+    var tip = '按遗忘曲线安排：学过的词会在 1、2、4、7、15、30 天后各复习一次，到期时记忆保持率约 85%。';
+    var head = $('review-head');
+    if (due.length) {
+      head.innerHTML = '<div><div class="eyebrow">今日待复习</div>' +
+        '<div class="goal-num"><b>' + due.length + '</b><small>词到期</small></div>' +
+        '<p class="set-desc">' + tip + '</p></div>' +
+        '<button class="btn btn--green" type="button" id="review-start">' + ui.icon('review') + '开始复习</button>';
+    } else {
+      head.innerHTML = '<div><div class="eyebrow">今日待复习</div>' +
+        '<div class="goal-num"><b>0</b><small>词到期</small></div>' +
+        '<p class="set-desc">' + (early.length
+          ? '今天没有到期的复习。想多练一会儿，可以提前复习快要忘掉的词，拼对也不会改变原定的复习时间。'
+          : '今天没有到期的复习。去学几个新词吧，之后会按遗忘曲线自动安排复习。') + '</p></div>' +
+        (early.length ? '<button class="btn btn--ghost" type="button" id="review-early">' + ui.icon('review') + '提前复习 ' + early.length + ' 词</button>' : '');
+    }
+
+    var sched = store.schedule(7), max = 1;
+    sched.forEach(function (d) { if (d.count > max) max = d.count; });
+    $('review-sched').innerHTML = sched.map(function (d, i) {
+      var label = i === 0 ? '今天' : i === 1 ? '明天' : d.date.slice(5).replace('-', '/');
+      var h = d.count ? Math.max(10, Math.round((d.count / max) * 100)) : 6;
+      return '<div class="sched-col' + (i === 0 ? ' is-today' : '') + (d.count ? '' : ' is-zero') + '">' +
+        '<span class="sched-num">' + d.count + '</span>' +
+        '<i class="sched-bar" style="height:' + h + '%"></i>' +
+        '<small>' + label + '</small></div>';
+    }).join('');
+
+    $('review-list').innerHTML = due.length
+      ? due.map(function (id) { return reviewRowHtml(bank.byId[id]); }).join('')
+      : '<p class="list-foot">没有到期的单词</p>';
+    $('review-list-foot').textContent = due.length ? '共 ' + due.length + ' 词 · 逾期越久越靠前' : '';
   }
 
   // ---------- 设置 ----------
@@ -321,8 +383,19 @@
       if (e.target.closest('#words-more')) { wordsShown += WORDS_PAGE; renderWords(); }
     });
 
+    $('page-review').addEventListener('click', function (e) {
+      if (e.target.closest('#review-start')) FW.learn.start('review');
+      else if (e.target.closest('#review-early')) FW.learn.start('early');
+    });
+
+    $('page-home').addEventListener('click', function (e) {
+      var g = e.target.closest('[data-goto]');
+      if (g) window.location.hash = g.getAttribute('data-goto');
+    });
+
     bindList($('word-list'));
     bindList($('mistake-list'));
+    bindList($('review-list'));
 
     $('word-search').addEventListener('input', function (e) {
       window.clearTimeout(searchTimer);

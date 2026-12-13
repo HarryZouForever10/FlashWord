@@ -532,6 +532,23 @@ kbd {
 .mistake-card p { font-size: 16px; font-weight: 800; color: var(--ink-soft); }
 .mistake-card .btn { min-width: 220px; }
 
+/* ============ 复习 ============ */
+
+.review-card { display: grid; gap: 14px; }
+.review-card .goal-num b { color: var(--blue-dark); }
+.wrow.rv-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+.rv-meta { display: grid; justify-items: end; gap: 1px; text-align: right; }
+.rv-meta b { font-size: 17px; font-weight: 900; line-height: 1.2; color: var(--green-ink); }
+.rv-meta.is-low b { color: var(--red); }
+.rv-meta small { font-size: 12px; font-weight: 800; color: var(--ink-faint); }
+.sched { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 150px; }
+.sched-col { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 6px; min-width: 0; }
+.sched-num { font-size: 13px; font-weight: 900; color: var(--ink-soft); }
+.sched-bar { align-self: end; width: 100%; max-width: 36px; min-height: 6px; border-radius: 10px 10px 4px 4px; background: var(--green); }
+.sched-col.is-today .sched-bar { background: var(--blue); }
+.sched-col.is-zero .sched-bar { background: var(--line); }
+.sched-col small { font-size: 12px; font-weight: 800; color: var(--ink-faint); white-space: nowrap; }
+
 /* ============ 设置 ============ */
 
 .set-card { display: grid; gap: 14px; }
@@ -753,7 +770,7 @@ kbd {
     bottom: 0;
     z-index: var(--z-tabbar);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
     border-top: 2px solid var(--line);
     background: #fff;
